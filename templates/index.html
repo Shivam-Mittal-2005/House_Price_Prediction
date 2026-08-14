@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css">
+
+    <title>House Price Predictor</title>
+
+    <style>
+        body {
+            background-color: #212529;
+        }
+
+        .card {
+            margin-top: 50px;
+        }
+
+        .card-header {
+            text-align: center;
+        }
+
+        .form-group {
+            text-align: center;
+        }
+
+        #prediction {
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="row">
+
+            <div class="card" style="width: 100%;">
+
+                <div class="card-header">
+                    <h1>Welcome to House Price Predictor</h1>
+                </div>
+
+                <div class="card-body">
+
+                    <form id="predictionForm">
+
+                        <div class="row">
+
+                            <!-- Location -->
+                            <div class="col-md-6 form-group">
+                                <label>Select the Location:</label>
+
+                                <select class="form-control"
+                                    id="location"
+                                    name="location"
+                                    required>
+
+                                    {% for location in locations %}
+                                    <option value="{{ location }}">
+                                        {{ location }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+
+                            <!-- BHK -->
+                            <div class="col-md-6 form-group">
+                                <label>Enter BHK:</label>
+
+                                <input type="number"
+                                    class="form-control"
+                                    placeholder="Enter BHK"
+                                    id="bhk"
+                                    name="bhk"
+                                    min="1"
+                                    required>
+                            </div>
+
+
+                            <!-- Bathroom -->
+                            <div class="col-md-6 form-group">
+                                <label>Enter Number of Bathrooms:</label>
+
+                                <input type="number"
+                                    class="form-control"
+                                    placeholder="Enter Number of Bathrooms"
+                                    id="bath"
+                                    name="bath"
+                                    min="1"
+                                    required>
+                            </div>
+
+
+                            <!-- Total Sqft -->
+                            <div class="col-md-6 form-group">
+                                <label>Enter Total Square Feet:</label>
+
+                                <input type="number"
+                                    class="form-control"
+                                    placeholder="Enter Total Square Feet"
+                                    id="total_sqft"
+                                    name="total_sqft"
+                                    min="1"
+                                    step="any"
+                                    required>
+                            </div>
+
+
+                            <!-- Button -->
+                            <div class="col-md-12 form-group">
+                                <button type="submit"
+                                    class="btn btn-primary form-control">
+                                    Predict Price
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+
+                    <br>
+
+                    <!-- Prediction -->
+                    <div class="col-md-12 text-center">
+                        <h3>
+                            <span id="prediction"></span>
+                        </h3>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        document.getElementById("predictionForm").addEventListener("submit", function(event) {
+
+            // Prevent page refresh
+            event.preventDefault();
+
+            // Show loading message
+            document.getElementById("prediction").innerHTML =
+                "Wait... Predicting Price...";
+
+            // Get form data
+            var formData = new FormData(this);
+
+            // Send request to Flask
+            fetch("/predict", {
+                method: "POST",
+                body: formData
+            })
+
+            .then(response => response.text())
+
+            .then(result => {
+
+                // Display prediction
+                document.getElementById("prediction").innerHTML =
+                    "Prediction: ₹ " + result+" Lakh";
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+
+                document.getElementById("prediction").innerHTML =
+                    "Error while predicting price.";
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>
